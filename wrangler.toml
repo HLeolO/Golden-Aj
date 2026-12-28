@@ -1,0 +1,24 @@
+name = "aero-brainrot-feed"
+main = "worker.js"
+compatibility_date = "2024-09-01"
+
+# Durable Object que guarda o buffer de findings e os WebSockets ligados.
+[[durable_objects.bindings]]
+name = "FEED_ROOM"
+class_name = "FeedRoom"
+
+# new_sqlite_classes (e não new_classes): o plano Workers Free só permite
+# Durable Objects com backend SQLite. O FeedRoom guarda tudo em memória, por
+# isso o backend de storage não muda nada no comportamento.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["FeedRoom"]
+
+# Cron: corre scheduled() a cada minuto para enviar os logs ao Discord.
+[triggers]
+crons = ["* * * * *"]
+
+# Secrets (NÃO ficam aqui). Depois do primeiro deploy:
+#   wrangler secret put FEED_KEY          -> mesma chave que Config.FeedKey no Luau
+#   wrangler secret put DISCORD_WEBHOOK   -> URL do webhook do canal (opcional)
+# Sem DISCORD_WEBHOOK, o relay funciona na mesma; só não envia logs ao Discord.
